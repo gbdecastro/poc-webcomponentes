@@ -10,15 +10,31 @@ const rotulos = {
 
 function JornadaHabilitacao({ requisicao, finalizar }) {
   const [indice, definirIndice] = useState(0);
+  const [erro, definirErro] = useState(null);
   const pendenciaAtual = requisicao.pendencias[indice];
 
-  function avancar() {
-    localStorage.setItem('mobile:plataforma:resolvida:' + pendenciaAtual, 'true');
+  async function avancar() {
+    definirErro(null);
+    try {
+      const resposta = await fetch(
+        `/api/habilitacoes/jornadas/${encodeURIComponent(requisicao.idJornada)}/pendencias/${encodeURIComponent(pendenciaAtual)}`,
+        { method: 'POST' },
+      );
+      if (!resposta.ok) {
+        throw new Error(`API respondeu ${resposta.status}`);
+      }
 
-    if (indice + 1 === requisicao.pendencias.length) {
-      finalizar('CONCLUIDA');
-    } else {
-      definirIndice(indice + 1);
+      if (indice + 1 === requisicao.pendencias.length) {
+        finalizar('CONCLUIDA');
+      } else {
+        definirIndice(indice + 1);
+      }
+    } catch (causa) {
+      definirErro(
+        causa instanceof Error
+          ? `Não foi possível registrar a pendência: ${causa.message}`
+          : 'Não foi possível registrar a pendência.',
+      );
     }
   }
 
@@ -30,6 +46,7 @@ function JornadaHabilitacao({ requisicao, finalizar }) {
         Etapa {indice + 1} de {requisicao.pendencias.length}
       </p>
       <p>Confirmação fictícia para demonstrar a integração.</p>
+      {erro && <p role="alert">{erro}</p>}
 
       <button onClick={avancar}>Resolver pendência</button>
       <button onClick={() => finalizar('CANCELADA')}>Cancelar</button>

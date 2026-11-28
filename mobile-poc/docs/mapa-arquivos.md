@@ -1,13 +1,14 @@
 # Mapa de arquivos
 
-- shell/main.js: lista permitida e resolução genérica de destino.
-- shell/index.html: moldura visual do chassi.
+- api/main.py: API mock FastAPI e estado compartilhado em memória.
+- compose.yaml: serviços web, API e build do APK.
+- android/app/src/main/java/br/demo/mobile/MainActivity.kt: chassi nativo e pilha de WebViews.
 - hosts/contratacao/index.html: documento da WebView Angular.
-- hosts/habilitacao/host.js: inicia React, persiste resultado e navega de volta.
+- hosts/habilitacao/host.js: carrega a jornada pela API e navega de volta.
 - contracting/src/main.ts: registra contratacao-fundos.
 - app/paginas/contratacao: início, retomada, polling e renderização.
 - app/paginas/erro-generico: erro definido por SDUI.
-- app/servicos/bff-contratacao.service.ts: mock do BFF e persistência.
+- app/servicos/bff-contratacao.service.ts: cliente HTTP da API de contratação.
 - app/servicos/integracao-habilitacao.service.ts: adaptador de navegação.
 - app/componentes/renderizador-sdui: catálogo de componentes.
 - app/componentes/mfe-habilitacao: interpreta a peça SDUI no Mobile.

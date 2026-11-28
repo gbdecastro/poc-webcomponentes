@@ -14,7 +14,6 @@ RUN npm run build
 
 FROM nginx:1.27-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY shell/ /usr/share/nginx/html/shell/
 COPY hosts/contratacao/ /usr/share/nginx/html/contratacao/
 COPY hosts/habilitacao/ /usr/share/nginx/html/habilitacao/
 COPY --from=contracting /app/dist/contracting/browser/ /usr/share/nginx/html/assets/contracting/

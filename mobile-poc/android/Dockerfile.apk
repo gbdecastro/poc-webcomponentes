@@ -1,0 +1,13 @@
+FROM gradle:8.9-jdk17 AS build
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends curl unzip && rm -rf /var/lib/apt/lists/*
+ENV ANDROID_HOME=/opt/android-sdk
+RUN mkdir -p /opt/android-sdk/cmdline-tools && curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/sdk.zip && unzip -q /tmp/sdk.zip -d /opt/android-sdk/cmdline-tools && mv /opt/android-sdk/cmdline-tools/cmdline-tools /opt/android-sdk/cmdline-tools/latest
+RUN yes | /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null
+RUN /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0"
+WORKDIR /projeto
+COPY . .
+RUN --mount=type=cache,target=/root/.gradle gradle --no-daemon :app:assembleDebug
+FROM alpine:3.21
+COPY --from=build /projeto/app/build/outputs/apk/debug/app-debug.apk /apk/mobile-poc-debug.apk
+CMD ["cp", "/apk/mobile-poc-debug.apk", "/saida/mobile-poc-debug.apk"]

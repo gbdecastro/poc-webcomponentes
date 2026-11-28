@@ -1,37 +1,37 @@
-# Adaptação para Android real
+# Android real
 
-## O que a PoC simula
+A POC inclui um [chassi Android Kotlin](../android/README.md) e geração de APK
+debug via Docker Compose. Contratação e habilitação compartilham a origem
+`localhost:8081`, servidas em `/contratacao/` e `/habilitacao/`; o estado comum
+fica na API mock FastAPI em Docker.
 
-O iframe representa uma WebView e localStorage representa BFF/plataforma. A
-PoC web não gera APK.
+## Fluxo nativo
 
-## Implementação nativa esperada
+1. O MFE solicita navegação por URL com destino e identificadores.
+2. O chassi valida origem, caminho e identificadores.
+3. Navegação interna no mesmo MFE continua na WebView atual; trocar de MFE abre
+   uma nova WebView e mantém a anterior oculta. Com `limparPilha: true`, destrói
+   as anteriores.
+4. A habilitação registra pendências e resultado na API e solicita navegação para contratação.
+5. A nova WebView de contratação usa `idTransacao` para consultar a API e fazer polling.
 
-1. O shell recebe um deep link com destino e identificadores.
-2. Uma lista permitida mapeia destino para Fragment/Activity.
-3. A WebView abre a URL do MFE correspondente.
-4. A própria jornada termina persistindo seu estado no BFF.
-5. Ela navega para o deep link de retorno.
-6. O Android recria a contratação com idTransacao.
-7. A contratação retoma consultando o BFF.
+O Android não interpreta CONCLUIDA, FALHOU ou pendências. Voltar remove o topo
+da pilha, sem produzir evento de conclusão de negócio. Ambas WebViews usam a
+mesma origem e contexto de armazenamento; o estado de negócio compartilhado
+fica na API.
 
-O Android não interpreta CONCLUIDA, FALHOU ou pendências. Ele conhece somente
-destinos de navegação permitidos.
+## Executar
 
-## Testar no emulador
+Na raiz do projeto:
 
-Com o Docker ativo, abra no Chrome do emulador:
+```sh
+docker compose --profile android run --build --rm apk
+docker compose up --build -d
+```
 
-    http://10.0.2.2:8081
-
-Isso testa a versão web responsiva. Para WebView nativa ainda é necessário um
-projeto Android Studio com o resolvedor de deep links.
-
-## Segurança
-
-- usar HTTPS;
-- permitir somente hosts e destinos conhecidos;
-- não colocar dados pessoais ou financeiros no deep link;
-- validar idTransacao no backend;
-- aplicar expiração e idempotência;
-- não expor addJavascriptInterface desnecessariamente.
+Instale `android/artefatos/mobile-poc-debug.apk` no emulador. O app abre
+`http://localhost:8081/contratacao/`. Para USB, execute
+`adb reverse tcp:8081 tcp:8081`. O Nginx encaminha `/api/` à API dentro do
+Compose. O APK depende dos serviços web e API ativos.
+O [README Android](../android/README.md) descreve o SDK, os testes manuais,
+o uso em dispositivo físico e a limitação de restauração da pilha.

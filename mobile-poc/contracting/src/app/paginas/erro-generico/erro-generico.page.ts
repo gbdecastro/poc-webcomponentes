@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { RenderizadorSduiComponent } from '../../componentes/renderizador-sdui/renderizador-sdui.component';
@@ -14,6 +14,7 @@ import { BffContratacaoService } from '../../servicos/bff-contratacao.service';
 })
 export class PaginaErroGenerico {
   readonly tela: TelaSdui;
+  readonly erro = signal<string | null>(null);
 
   constructor(
     private readonly bff: BffContratacaoService,
@@ -24,10 +25,15 @@ export class PaginaErroGenerico {
     this.tela = this.bff.obterTelaErroGenerico(codigoErro);
   }
 
-  executarAcao(acao: string): void {
+  async executarAcao(acao: string): Promise<void> {
     if (acao === 'VOLTAR_INICIO') {
-      this.bff.reiniciar();
-      void this.roteador.navigate(['/']);
+      this.erro.set(null);
+      try {
+        await this.bff.reiniciar();
+        await this.roteador.navigate(['/']);
+      } catch {
+        this.erro.set('Não foi possível reiniciar a demonstração.');
+      }
     }
   }
 }

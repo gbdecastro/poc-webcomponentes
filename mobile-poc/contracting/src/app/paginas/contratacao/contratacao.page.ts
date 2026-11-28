@@ -49,23 +49,6 @@ export class PaginaContratacao implements OnInit, OnDestroy {
     this.mensagemCarregamento.set('Retomando a contratação...');
 
     try {
-      const chaveResultado = `mobile:resultado:${idTransacao}`;
-      const serializado = localStorage.getItem(chaveResultado);
-
-      if (serializado) {
-        const resultado = JSON.parse(serializado) as ResultadoHabilitacao;
-        if (resultado.idTransacao !== idTransacao) {
-          throw new Error('Resultado não corresponde à transação');
-        }
-        localStorage.removeItem(chaveResultado);
-        const resposta = await this.bff.registrarResultadoHabilitacao({
-          idTransacao,
-          resultado,
-        });
-        await this.acompanharPosHabilitacao(resposta);
-        return;
-      }
-
       const resposta = await this.bff.consultar(idTransacao);
       await this.acompanharPosHabilitacao(resposta);
     } catch {
@@ -114,9 +97,14 @@ export class PaginaContratacao implements OnInit, OnDestroy {
     }
   }
 
-  reiniciar(): void {
-    this.bff.reiniciar();
-    void this.iniciar();
+  async reiniciar(): Promise<void> {
+    try {
+      await this.bff.reiniciar();
+      await this.iniciar();
+    } catch {
+      this.erro.set('Não foi possível reiniciar a demonstração.');
+      this.carregando.set(false);
+    }
   }
 
   ngOnDestroy(): void {

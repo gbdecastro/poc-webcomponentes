@@ -1,5 +1,19 @@
 services:
+  api:
+    build:
+      context: ./api
+    ports:
+      - '8001:8000'
+  apk:
+    profiles: ["android"]
+    build:
+      context: ./android
+      dockerfile: Dockerfile.apk
+    volumes:
+      - ./android/artefatos:/saida
   mobile-poc:
     build: .
     ports:
       - '8081:80'
+    depends_on:
+      - api

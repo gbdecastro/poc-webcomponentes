@@ -30,6 +30,19 @@ e usa a resposta consolidada.
 - apenas identificadores opacos vão na URL;
 - payload completo nunca deve ser confiado ao cliente em produção.
 
+## Endpoints da API mock
+
+- `POST /api/contratacoes`: inicia uma transação;
+- `GET /api/contratacoes/{idTransacao}`: consulta e retoma a transação;
+- `GET /api/habilitacoes/jornadas/{idJornada}?id_transacao=...`: recupera a requisição;
+- `POST /api/habilitacoes/jornadas/{idJornada}/pendencias/{pendencia}`: registra a conclusão de uma pendência;
+- `POST /api/contratacoes/{idTransacao}/resultados`: registra o resultado da habilitação;
+- `POST /api/reset`: reinicia a demonstração.
+
+A API é servida pelo Nginx sob cada origem dos projetos e também fica
+disponível em `http://localhost:8001` para inspeção local. O estado é mantido
+em memória e não persiste após reiniciar o serviço.
+
 ## SDUI
 
 Tipos aceitos: CABECALHO, TEXTO, ALERTA, ETAPAS, DIV,

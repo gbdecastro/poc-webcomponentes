@@ -4,9 +4,10 @@ PoC Mobile do fluxo de contratação de fundos e habilitação de investimentos.
 A contratação usa Angular 17 e a habilitação usa React, mas nenhuma conhece o
 framework ou a implementação interna da outra.
 
-O chassi é genérico: recebe `?webview=`, resolve uma rota permitida e
-renderiza uma única WebView. Ele não conhece jornadas, eventos, pendências ou
-resultados.
+O chassi Android abre os projetos pela mesma origem e portas, em caminhos
+separados: `/contratacao/` e `/habilitacao/`. Ele só cria uma WebView ao mudar
+de MFE; navegação interna permanece na WebView atual. O chassi não conhece
+jornadas, eventos, pendências ou resultados.
 
 ## Executar
 
@@ -14,29 +15,31 @@ resultados.
 docker compose up --build
 ```
 
-Abra http://localhost:8081.
+O app acessa http://localhost:8081/contratacao/. No navegador, abrir
+http://localhost:8081/ também leva à contratação, preservando a porta do host.
+A API mock FastAPI está em http://localhost:8001/docs.
 
 ## Arquitetura
 
 ```text
-URL ?webview=contratacao
+URL http://localhost:8081/contratacao/
         ↓
-Chassi renderiza /contratacao/
+Chassi abre a WebView de contratação
         ↓
-Contratação consulta BFF e recebe SDUI
+Contratação consulta a API e recebe SDUI
         ↓
 Se precisar habilitação:
-contratação persiste contexto + navega URL
+contratação navega com IDs opacos
         ↓
-URL ?webview=habilitacao&idTransacao=...&idJornada=...
+URL http://localhost:8081/habilitacao/?idTransacao=...&idJornada=...
         ↓
-Chassi renderiza /habilitacao/
+Chassi abre uma nova WebView de habilitação
         ↓
-Habilitação conclui, persiste resultado + navega URL
+Habilitação registra o resultado na API + navega URL
         ↓
-URL ?webview=contratacao&idTransacao=...
+URL http://localhost:8081/contratacao/?idTransacao=...
         ↓
-Nova instância da contratação retoma pelo BFF
+Nova WebView de contratação retoma pela API
 ```
 
 Não existe troca direta de mensagens entre WebViews e não existe código de
@@ -47,8 +50,7 @@ negócio no chassi.
 ### Chassi
 
 - aceitar apenas destinos de uma lista fechada;
-- transformar `webview=contratacao` em `/contratacao/`;
-- transformar `webview=habilitacao` em `/habilitacao/`;
+- permitir apenas as origens de contratação e habilitação configuradas;
 - encaminhar parâmetros opacos da URL;
 - renderizar exatamente uma WebView.
 
@@ -56,10 +58,9 @@ negócio no chassi.
 
 - iniciar a transação no BFF;
 - interpretar o SDUI;
-- persistir o contexto fictício necessário para a PoC;
 - navegar para habilitação quando o SDUI solicitar;
 - retomar uma nova instância por `idTransacao`;
-- registrar o resultado no BFF;
+- registrar o resultado pela API;
 - fazer polling depois de sucesso;
 - mostrar erro genérico depois de falha.
 
@@ -67,96 +68,67 @@ negócio no chassi.
 
 - recuperar sua requisição pelo `idJornada`;
 - executar cadastro, perfil, qualificação e termos;
-- persistir o resultado fictício;
+- resolver pendências e registrar o resultado pela API;
 - navegar de volta para contratação com `idTransacao`.
 
-### BFF da contratação
+### API mock (FastAPI)
 
 - decidir se habilitação é necessária;
 - fornecer o componente de habilitação no SDUI;
-- persistir e recuperar a transação;
+- guardar transações e jornadas em memória;
+- fornecer a requisição de habilitação por `idJornada`;
+- guardar pendências resolvidas e resultados;
 - reconciliar o resultado;
 - devolver a próxima tela.
+
+O estado é compartilhado pela API. Reiniciar o container apaga transações,
+jornadas e pendências simuladas.
 
 ## Navegações
 
 ### Contratação → habilitação
 
 ```text
-/?webview=habilitacao
-  &idTransacao=<uuid>
+http://localhost:8081/habilitacao/?idTransacao=<uuid>
   &idJornada=<uuid>
-```
-
-Antes de navegar, a PoC grava:
-
-```text
-mobile:requisicao:<idJornada>
 ```
 
 ### Habilitação → contratação
 
 ```text
-/?webview=contratacao&idTransacao=<uuid>
+http://localhost:8081/contratacao/?idTransacao=<uuid>
 ```
 
-Antes de navegar, a PoC grava:
-
-```text
-mobile:resultado:<idTransacao>
-```
-
-A contratação é recriada, recupera o resultado, registra no BFF e inicia o
-polling.
-
-## Estados persistidos na PoC
-
-```text
-mobile:bff:transacao:<idTransacao>
-mobile:requisicao:<idJornada>
-mobile:resultado:<idTransacao>
-mobile:plataforma:resolvida:<pendencia>
-```
-
-O `localStorage` existe apenas porque esta demonstração não possui APIs reais.
-Em produção:
+A contratação abre em uma nova WebView, consulta o estado na API e inicia o
+polling. Em produção:
 
 - URL transporta somente identificadores opacos;
-- BFF persiste transação e retorno;
+- BFF persiste transação e retorno em armazenamento durável;
 - plataforma transacional persiste habilitação;
 - nenhuma elegibilidade depende do armazenamento da WebView.
 
 ## Retomada
 
-Ao carregar com `idTransacao`, a contratação:
-
-1. procura um resultado fictício pendente;
-2. valida se o resultado pertence à transação;
-3. registra o resultado no BFF;
-4. recebe `PROCESSANDO_POS_HABILITACAO`;
-5. faz polling;
-6. recebe `HABILITACAO_CONCLUIDA`;
-7. renderiza “Perfil criado”.
-
-Se não houver resultado pendente, ela consulta o BFF e retoma pelo estado
-persistido.
+Ao carregar com `idTransacao`, a contratação consulta a API, que responde com o
+estado persistido em memória. Depois da consolidação, a contratação faz
+polling até receber `HABILITACAO_CONCLUIDA` e renderiza “Perfil criado”.
 
 ## Falha
 
 Quando a habilitação termina com `FALHOU`, ela navega de volta da mesma
-forma. A contratação registra o resultado, recebe o redirecionamento do BFF e
+forma. A contratação consulta o resultado, recebe o redirecionamento da API e
 mostra a rota interna `/erro`.
 
 ## Estrutura
 
 ```text
 mobile-poc/
-├── shell/                  # resolvedor genérico de WebView
 ├── hosts/
 │   ├── contratacao/        # documento Angular
 │   └── habilitacao/        # documento React
 ├── contracting/            # MFE Angular 17
 ├── enablement/             # MFE React
+├── api/                    # API mock FastAPI em memória
 ├── contracts/
 ├── docs/
 ├── Dockerfile
@@ -166,11 +138,22 @@ mobile-poc/
 
 ## Android real
 
-No Android, o chassi pode mapear a mesma URL/deep link para um Fragment ou
-Activity com WebView. Ele continua sem conhecer o payload de negócio.
+O projeto [android](android/README.md) implementa o chassi nativo Kotlin. Ao
+navegar dentro do mesmo projeto, a WebView atual continua ativa; a troca entre
+contratação e habilitação cria uma nova instância. `limparPilha: true` destrói
+as anteriores. O botão Voltar remove o topo da pilha.
 
-A retomada não deve depender de a WebView anterior continuar viva. Uma nova
-instância da contratação usa `idTransacao` para consultar o BFF.
+Para gerar o APK debug via Docker Compose:
+
+```sh
+docker compose --profile android run --build --rm apk
+```
+
+O arquivo é exportado para `android/artefatos/mobile-poc-debug.apk`.
+Consulte [as instruções de execução e limitações](android/README.md).
+
+A retomada não depende de a WebView anterior continuar viva. A nova WebView de
+contratação usa `idTransacao` para consultar a API.
 
 ## Cenários
 
@@ -198,10 +181,10 @@ habilitação. Nenhuma navegação ocorre.
 
 ## Limites
 
-- iframe simula WebView;
-- localStorage simula BFF e plataforma;
+- o APK depende dos serviços Docker e não embute os bundles web;
+- estado da API FastAPI existe somente em memória;
 - Module Federation real não está configurado;
-- não existe API HTTP, autenticação, telemetria ou timeout;
+- não existe autenticação, telemetria ou timeout;
 - nenhuma operação financeira é executada.
 
 ## Documentação complementar

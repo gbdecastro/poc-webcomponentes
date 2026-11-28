@@ -1,5 +1,8 @@
 <main>
   <section class="cartao">
+    @if (erro(); as mensagem) {
+      <p role="alert">{{ mensagem }}</p>
+    }
     <app-renderizador-sdui [componentes]="tela.cabecalho" />
     <app-renderizador-sdui
       [componentes]="tela.corpo"

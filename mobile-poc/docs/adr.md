@@ -6,13 +6,15 @@ Aceita. Contratação e habilitação iniciam e encerram seus próprios fluxos.
 
 ## ADR-002 — Chassi genérico
 
-Aceita. O chassi contém somente uma lista de destinos permitidos e renderiza a
-WebView selecionada. Ele não encaminha eventos de negócio.
+Aceita. O chassi Android valida os caminhos dos MFEs e mantém a mesma WebView
+durante a navegação interna. Só troca de MFE cria outra WebView. Ele não
+encaminha eventos de negócio.
 
 ## ADR-003 — Navegação por identificadores
 
-Aceita. A transição usa URL/deep link com idTransacao e idJornada. Payloads
-completos ficam em armazenamento fictício na PoC e em BFFs na produção.
+Aceita. A transição entre MFEs usa caminhos na mesma origem e URL/deep link com
+idTransacao e idJornada. Payloads completos ficam na API mock na PoC e em BFFs
+na produção.
 
 ## ADR-004 — Retomada por BFF
 
