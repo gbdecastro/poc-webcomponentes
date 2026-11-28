@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ResultadoHabilitacao",
+  "type": "object",
+  "required": [
+    "versao",
+    "idJornada",
+    "idTransacao",
+    "situacao"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "versao": {
+      "const": "1.0"
+    },
+    "idJornada": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idTransacao": {
+      "type": "string",
+      "minLength": 1
+    },
+    "situacao": {
+      "enum": ["CONCLUIDA", "CANCELADA", "FALHOU"]
+    }
+  }
+}

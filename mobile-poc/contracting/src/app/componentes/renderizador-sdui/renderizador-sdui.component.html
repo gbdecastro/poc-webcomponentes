@@ -1,0 +1,61 @@
+@for (componente of componentes; track componente.id) {
+  @switch (componente.tipo) {
+    @case ('CABECALHO') {
+      <header>
+        <small>Angular 17 · Contratação SDUI</small>
+        <h1>{{ componente.titulo }}</h1>
+        @if (componente.subtitulo) {
+          <p>{{ componente.subtitulo }}</p>
+        }
+      </header>
+    }
+
+    @case ('TEXTO') {
+      <p>{{ componente.conteudo }}</p>
+    }
+
+    @case ('ALERTA') {
+      <aside class="alerta" [attr.data-variante]="componente.variante">
+        <strong>{{ componente.titulo }}</strong>
+        <p>{{ componente.mensagem }}</p>
+      </aside>
+    }
+
+    @case ('ETAPAS') {
+      <ol class="etapas">
+        @for (etapa of componente.etapas; track etapa; let indice = $index) {
+          <li [class.ativa]="indice === componente.etapaAtual">
+            {{ etapa }}
+          </li>
+        }
+      </ol>
+    }
+
+    @case ('DIV') {
+      <div [class]="componente.classe || ''">
+        <app-renderizador-sdui
+          [componentes]="componente.filhos"
+          (habilitacaoConcluida)="habilitacaoConcluida.emit($event)"
+          (acaoExecutada)="acaoExecutada.emit($event)"
+        />
+      </div>
+    }
+
+    @case ('MFE_HABILITACAO') {
+      <app-mfe-habilitacao
+        [configuracao]="comoMfe(componente)"
+        (concluido)="habilitacaoConcluida.emit($event)"
+      />
+    }
+
+    @case ('BOTAO') {
+      <button
+        type="button"
+        [attr.data-variante]="componente.variante"
+        (click)="acaoExecutada.emit(componente.acao)"
+      >
+        {{ componente.rotulo }}
+      </button>
+    }
+  }
+}

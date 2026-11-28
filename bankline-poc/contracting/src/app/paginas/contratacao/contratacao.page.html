@@ -1,0 +1,29 @@
+<main>
+  @if (carregando()) {
+    <section class="carregamento">
+      <span class="indicador"></span>
+      <p>{{ mensagemCarregamento() }}</p>
+    </section>
+  }
+
+  @if (erro()) {
+    <aside class="erro">
+      <strong>Falha na contratação</strong>
+      <p>{{ erro() }}</p>
+    </aside>
+  }
+
+  @if (tela(); as telaSdui) {
+    <section class="cartao">
+      <app-renderizador-sdui [componentes]="telaSdui.cabecalho" />
+      <app-renderizador-sdui
+        [componentes]="telaSdui.corpo"
+        (habilitacaoConcluida)="receberResultado($event)"
+      />
+
+      <button type="button" (click)="reiniciar()">
+        Reiniciar demonstração
+      </button>
+    </section>
+  }
+</main>

@@ -1,0 +1,9 @@
+<main>
+  <section class="cartao">
+    <app-renderizador-sdui [componentes]="tela.cabecalho" />
+    <app-renderizador-sdui
+      [componentes]="tela.corpo"
+      (acaoExecutada)="executarAcao($event)"
+    />
+  </section>
+</main>

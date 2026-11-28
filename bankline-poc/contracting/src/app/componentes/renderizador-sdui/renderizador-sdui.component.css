@@ -1,0 +1,77 @@
+:host {
+  display: block;
+}
+
+header h1 {
+  margin-bottom: 4px;
+}
+
+header small,
+header p {
+  color: #526477;
+}
+
+.alerta {
+  margin: 18px 0;
+  padding: 16px;
+  border-left: 5px solid #2563eb;
+  border-radius: 6px;
+  background: #eff6ff;
+}
+
+.alerta[data-variante='SUCESSO'] {
+  border-color: #16805b;
+  background: #ecfdf5;
+}
+
+.alerta[data-variante='ATENCAO'] {
+  border-color: #b7791f;
+  background: #fffbeb;
+}
+
+.alerta[data-variante='ERRO'] {
+  border-color: #b42318;
+  background: #fef3f2;
+}
+
+.alerta p {
+  margin-bottom: 0;
+}
+
+.etapas {
+  display: flex;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.etapas li {
+  flex: 1;
+  padding: 10px;
+  border-bottom: 3px solid #cbd5e1;
+  color: #64748b;
+}
+
+.etapas li.ativa {
+  border-color: #16324f;
+  color: #16324f;
+  font-weight: 700;
+}
+
+.resumo {
+  display: flex;
+  gap: 24px;
+}
+
+button {
+  margin-top: 18px;
+  padding: 10px 16px;
+  border: 1px solid #16324f;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button[data-variante='PRIMARIO'] {
+  background: #16324f;
+  color: white;
+}

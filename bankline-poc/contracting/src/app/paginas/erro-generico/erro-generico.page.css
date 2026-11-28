@@ -1,0 +1,10 @@
+main {
+  min-height: 320px;
+}
+
+.cartao {
+  padding: 28px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px #0001;
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "projects": {
+    "contracting": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.json",
+            "outputPath": "dist/contracting",
+            "outputHashing": "none",
+            "optimization": true
+          }
+        }
+      }
+    }
+  }
+}

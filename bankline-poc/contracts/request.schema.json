@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RequisicaoHabilitacao",
+  "type": "object",
+  "required": [
+    "versao",
+    "idJornada",
+    "idTransacao",
+    "pendencias"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "versao": {
+      "const": "1.0"
+    },
+    "idJornada": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idTransacao": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pendencias": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["CADASTRO", "PERFIL", "QUALIFICACAO", "TERMOS"]
+      }
+    }
+  }
+}

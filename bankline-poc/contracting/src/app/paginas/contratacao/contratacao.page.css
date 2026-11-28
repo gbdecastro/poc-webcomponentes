@@ -1,0 +1,47 @@
+main {
+  min-height: 320px;
+}
+
+.cartao {
+  padding: 28px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px #0001;
+}
+
+.carregamento,
+.erro {
+  padding: 24px;
+  background: white;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.erro {
+  color: #b42318;
+}
+
+.indicador {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border: 3px solid #cbd5e1;
+  border-top-color: #16324f;
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+button {
+  margin-top: 20px;
+  padding: 10px 16px;
+  border: 1px solid #345;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
